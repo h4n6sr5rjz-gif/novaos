@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova iOS</title>
+<style>
+  :root {
+    --bg: #090b16;
+    --panel: rgba(25, 27, 48, .84);
+    --line: rgba(255,255,255,.13);
+    --text: #f7f5ff;
+    --muted: #aaaac0;
+    --purple: #a78bfa;
+    --teal: #55d6d2;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: system-ui, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(ellipse at 18% 10%, #604caa66, transparent 34%),
+      radial-gradient(ellipse at 85% 78%, #167d8260, transparent 32%),
+      linear-gradient(145deg, #090b16, #14172b 55%, #090b16);
+  }
+
+  button, input { font: inherit; }
+  button { color: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  .status {
+    height: 42px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 24px;
+    font-size: 13px;
+    color: #eeeaff;
+  }
+  .status-right { display: flex; align-items: center; gap: 10px; }
+  .battery {
+    width: 24px; height: 12px; padding: 2px;
+    border: 1px solid white; border-radius: 4px;
+  }
+  .battery::before {
+    content: ""; display: block; width: 76%; height: 100%;
+    background: #67e6a4; border-radius: 2px;
+  }
+
+  .screen {
+    max-width: 1450px;
+    min-height: calc(100vh - 42px);
+    margin: auto;
+    padding: 16px clamp(16px, 4vw, 54px) 35px;
+  }
+  .topbar, .brand, .top-actions, .heading, .widget-title, .weather-row {
+    display: flex; align-items: center;
+  }
+  .topbar { justify-content: space-between; margin-bottom: 30px; }
+  .brand { gap: 12px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 15px;
+    display: grid; place-items: center;
+    color: #101224; font-weight: 900; font-size: 23px;
+    background: linear-gradient(135deg, var(--purple), var(--teal));
+    box-shadow: 0 8px 28px #a78bfa55;
+  }
+  .brand h1 { margin: 0; font-size: 19px; }
+  .brand small { color: var(--muted); }
+  .top-actions { gap: 9px; }
+  .top-button, .icon-button {
+    border: 1px solid var(--line);
+    background: #ffffff10;
+    backdrop-filter: blur(18px);
+    border-radius: 14px;
+  }
+  .top-button { padding: 11px 15px; }
+  .icon-button { width: 44px; height: 44px; font-size: 19px; }
+
+  .welcome {
+    display: flex; align-items: end; justify-content: space-between;
+    gap: 18px; margin-bottom: 22px;
+  }
+  .welcome h2 { margin: 0 0 7px; font-size: clamp(26px, 4vw, 39px); }
+  .welcome p { margin: 0; color: var(--muted); }
+  .date-pill {
+    border: 1px solid var(--line);
+    border-radius: 15px; padding: 12px 16px;
+    background: var(--panel); white-space: nowrap;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px;
+    background: var(--panel);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 18px 55px #0003;
+  }
+  .widget-title {
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 13px;
+  }
+  .clock { font-size: clamp(54px, 8vw, 82px); font-weight: 300; letter-spacing: -4px; }
+  .subtext { color: var(--muted); }
+  .clock-details { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; font-size: 13px; color: #dedcf1; }
+
+  .weather-row { justify-content: space-between; }
+  .temperature { font-size: 47px; }
+  .weather-icon { font-size: 47px; }
+  .weather-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  .apps-card { grid-column: 1 / -1; }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px 12px;
+    padding: 5px 0;
+  }
+  .app {
+    border: 0; background: none; text-align: center; padding: 4px;
+  }
+  .app-icon {
+    width: 62px; height: 62px; margin: 0 auto 9px;
+    border: 1px solid #ffffff20;
+    border-radius: 20px;
+    display: grid; place-items: center;
+    font-size: 28px;
+    background: linear-gradient(145deg, #ffffff22, #ffffff08);
+    box-shadow: inset 0 1px #ffffff22, 0 10px 25px #0002;
+    transition: .2s;
+  }
+  .app:hover .app-icon { transform: translateY(-4px); }
+  .app-label { font-size: 12px; }
+
+  .dock {
+    display: flex; justify-content: center; gap: 12px;
+    width: fit-content; max-width: 100%; margin: 20px auto 0;
+    padding: 11px 16px; border-radius: 24px;
+    border: 1px solid var(--line); background: #ffffff12;
+    backdrop-filter: blur(20px);
+  }
+  .dock .app-icon { width: 53px; height: 53px; margin: 0; }
+
+  .page { max-width: 1000px; margin: 22px auto; }
+  .heading { gap: 12px; margin-bottom: 18px; }
+  .heading h2 { margin: 0; }
+  .back, .small-button {
+    border: 1px solid var(--line); border-radius: 12px;
+    background: #ffffff10; padding: 10px 14px;
+  }
+  .search-row { display: flex; gap: 10px; }
+  .search-row input {
+    flex: 1; min-width: 0; padding: 14px;
+    color: var(--text); background: #090b16aa;
+    border: 1px solid var(--line); border-radius: 14px;
+  }
+  .gradient-button {
+    border: 0; border-radius: 14px; padding: 12px 19px;
+    color: #111322; font-weight: 700;
+    background: linear-gradient(135deg, var(--purple), var(--teal));
+  }
+  .result {
+    margin-top: 12px; padding: 15px;
+    border: 1px solid var(--line); border-radius: 15px;
+    color: var(--muted); background: #ffffff08;
+  }
+  .result h3 { margin: 0 0 6px; color: var(--text); }
+
+  .settings-row {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 15px; padding: 15px 0; border-bottom: 1px solid var(--line);
+  }
+  .settings-row:last-child { border: 0; }
+  .settings-row small { display: block; color: var(--muted); margin-top: 4px; }
+  .switch { accent-color: var(--purple); width: 19px; height: 19px; }
+
+  .photos {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .photo {
+    height: 150px; display: grid; place-items: center;
+    border-radius: 17px; border: 1px solid var(--line);
+    font-size: 45px;
+    background: linear-gradient(145deg, #8068cd77, #39bfc055);
+  }
+  .photo:nth-child(2n) { background: linear-gradient(145deg, #d78b8b77, #e3b86766); }
+
+  .control {
+    position: fixed; z-index: 5; top: 52px; left: 18px;
+    width: min(350px, calc(100% - 36px));
+    padding: 18px; border-radius: 23px; border: 1px solid var(--line);
+    background: #171a2bee; backdrop-filter: blur(22px);
+    box-shadow: 0 20px 70px #0008;
+  }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile {
+    text-align: right; padding: 14px; border-radius: 15px;
+    border: 1px solid var(--line); background: #ffffff0d;
+  }
+  .tile b { display: block; margin-top: 7px; font-size: 13px; }
+  input[type=range] { width: 100%; accent-color: var(--purple); }
+
+  .lock {
+    position: fixed; inset: 0; z-index: 10;
+    display: grid; place-items: center; padding: 20px;
+    background: #090a16eF; backdrop-filter: blur(24px);
+  }
+  .lock-box { width: min(360px, 100%); text-align: center; }
+  .lock-box .logo { margin: 0 auto 16px; }
+  .lock-time { font-size: 68px; font-weight: 300; }
+  .lock-date, .hint { color: var(--muted); }
+  .passcode {
+    width: 100%; margin: 14px 0; padding: 14px;
+    text-align: center; letter-spacing: 10px;
+    color: white; background: #ffffff0a;
+    border: 1px solid var(--line); border-radius: 14px;
+  }
+  #error { min-height: 22px; color: #ff8c9c; font-size: 13px; }
+  .toast {
+    position: fixed; z-index: 20; bottom: 25px; left: 50%;
+    transform: translateX(-50%);
+    padding: 11px 16px; border-radius: 13px;
+    background: #f5f3ff; color: #141526;
+  }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .apps-card { grid-column: auto; }
+    .apps { grid-template-columns: repeat(4, 1fr); }
+    .welcome { align-items: flex-start; flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="status">
+  <span id="statusDate">اليوم</span>
+  <div class="status-right">
+    <span>◉</span><span>Wi‑Fi</span><span>◖</span><span class="battery"></span>
+  </div>
+</div>
+
+<main id="home" class="screen">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div><h1>Nova iOS</h1><small>واجهة نوفا التجريبية</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="top-button" onclick="toggleControl()">☷ مركز التحكم</button>
+      <button class="icon-button" onclick="showPage('settings')">⚙</button>
+    </div>
+  </header>
+
+  <section class="welcome">
+    <div><h2>أهلًا بك في نوفا ✨</h2><p>مساحة جميلة، مرتبة، وتخصّك.</p></div>
+    <div class="date-pill" id="datePill"></div>
+  </section>
+
+  <section class="layout">
+    <article class="card">
+      <div class="widget-title"><span>الوقت الآن</span><span>⌁ مباشر</span></div>
+      <div class="clock" id="clock">00:00</div>
+      <div class="subtext" id="greeting">مرحبًا بك</div>
+      <div class="clock-details">
+        <span>📅 جدولك جاهز</span><span>🔋 الشحن ٧٦٪</span><span>☁️ طقس اليوم</span>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="widget-title"><span>الطقس</span><span>مدينتك</span></div>
+      <div class="weather-row">
+        <div><div class="temperature">٢٤°</div><div>غائم جزئيًا</div></div>
+        <div class="weather-icon">⛅</div>
+      </div>
+      <div class="weather-note">العظمى ٢٧° &nbsp; • &nbsp; الصغرى ١٨°</div>
+    </article>
+
+    <article class="card apps-card">
+      <div class="widget-title"><span>تطبيقاتك</span><span>Nova • تجريبي</span></div>
+      <div class="apps" id="apps"></div>
+      <div class="dock" id="dock"></div>
+    </article>
+  </section>
+</main>
+
+<section id="browser" class="screen page hidden">
+  <div class="heading"><button class="back" onclick="showPage('home')">رجوع</button><h2>🌐 متصفح نوفا</h2></div>
+  <article class="card">
+    <div class="widget-title"><span>Nova Search</span><span>بحث سريع</span></div>
+    <form class="search-row" onsubmit="search(event)">
+      <input id="query" placeholder="اكتب ما تريد البحث عنه...">
+      <button class="gradient-button">بحث</button>
+    </form>
+    <div id="results"></div>
+  </article>
+</section>
+
+<section id="settings" class="screen page hidden">
+  <div class="heading"><button class="back" onclick="showPage('home')">رجوع</button><h2>⚙ الإعدادات</h2></div>
+  <article class="card">
+    <div class="widget-title"><span>تخصيص النظام</span><span>شخصي</span></div>
+    <div class="settings-row"><div>الوضع الداكن<small>مظهر نوفا الليلي</small></div><input class="switch" type="checkbox" checked></div>
+    <div class="settings-row"><div>إظهار التاريخ<small>التاريخ في الشريط العلوي</small></div><input class="switch" type="checkbox" checked></div>
+    <div class="settings-row"><div>تقليل الحركة<small>انتقالات أبسط</small></div><input class="switch" type="checkbox"></div>
+    <div class="settings-row"><div>قفل الشاشة<small>رمز العرض التجريبي: 1234</small></div><button class="small-button" onclick="lockScreen()">قفل الآن</button></div>
+    <div class="settings-row"><div>حول Nova iOS<small>واجهة تجريبية مصممة للعرض</small></div><span>الإصدار 1.0</span></div>
+  </article>
+</section>
+
+<section id="photos" class="screen page hidden">
+  <div class="heading"><button class="back" onclick="showPage('home')">رجوع</button><h2>🖼 الصور</h2></div>
+  <article class="card">
+    <div class="widget-title"><span>مكتبتك</span><span>حديثة • مفضلة • ألبومات</span></div>
+    <div class="photos">
+      <div class="photo">🌄</div><div class="photo">🌊</div><div class="photo">🌷</div>
+      <div class="photo">🌌</div><div class="photo">🏙️</div><div class="photo">🌿</div>
+    </div>
+  </article>
+</section>
+
+<div id="control" class="control hidden">
+  <div class="widget-title"><span>مركز التحكم</span><button class="back" onclick="toggleControl()">إغلاق</button></div>
+  <div class="tiles">
+    <button class="tile" onclick="toggleTile(this)">◉<b>Wi‑Fi · متصل</b></button>
+    <button class="tile" onclick="toggleTile(this)">ᛒ<b>Bluetooth · مفعّل</b></button>
+    <button class="tile" onclick="toggleTile(this)">◐<b>التركيز · إيقاف</b></button>
+    <button class="tile" onclick="toggleTile(this)">▣<b>قفل الدوران</b></button>
+  </div>
+  <p class="hint">السطوع</p><input type="range" value="75">
+  <p class="hint">الصوت</p><input type="range" value="55">
+  <p class="hint">🔋 البطارية ٧٦٪ — الشحن غير متصل</p>
+</div>
+
+<div id="lock" class="lock">
+  <div class="lock-box">
+    <div class="logo">N</div>
+    <div class="lock-date" id="lockDate"></div>
+    <div class="lock-time" id="lockClock">00:00</div>
+    <p>أدخل رمز الدخول لفتح Nova iOS</p>
+    <input id="passcode" class="passcode" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <div><button class="gradient-button" onclick="unlock()">فتح القفل</button></div>
+    <div id="error"></div>
+    <small class="hint">رمز العرض التجريبي: 1234</small>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const appList = [
+    ["🌐","المتصفح","browser"], ["🖼","الصور","photos"],
+    ["⚙","الإعدادات","settings"], ["📝","الملاحظات","notes"],
+    ["🎵","الموسيقى","music"], ["📅","التقويم","calendar"],
+    ["☁️","الطقس","weather"], ["🧮","الحاسبة","calculator"],
+    ["🗂","الملفات","files"], ["✉️","البريد","mail"],
+    ["📷","الكاميرا","camera"], ["🎮","الألعاب","games"]
+  ];
+
+  function appHTML([icon, label, id]) {
+    return `<button class="app" onclick="launch('${id}')">
+      <span class="app-icon">${icon}</span><span class="app-label">${label}</span>
+    </button>`;
+  }
+  document.getElementById("apps").innerHTML = appList.map(appHTML).join("");
+  document.getElementById("dock").innerHTML = appList.slice(0,4).map(appHTML).join("");
+
+  function updateTime() {
+    const now = new Date();
+    const time = new Intl.DateTimeFormat("ar", {hour:"2-digit", minute:"2-digit"}).format(now);
+    const date = new Intl.DateTimeFormat("ar", {
+      weekday:"long", day:"numeric", month:"long"
+    }).format(now);
+    document.getElementById("clock").textContent = time;
+    document.getElementById("lockClock").textContent = time;
+    document.getElementById("statusDate").textContent = date;
+    document.getElementById("datePill").textContent = "📅 " + date;
+    document.getElementById("lockDate").textContent = date;
+    const hour = now.getHours();
+    document.getElementById("greeting").textContent =
+      hour < 12 ? "صباحك هدوء وإنجاز ☀️" :
+      hour < 18 ? "أتمنى لك يومًا جميلًا ✨" : "مساء نوفا الهادئ 🌙";
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  function showPage(id) {
+    document.querySelectorAll(".screen").forEach(page => page.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    document.getElementById("control").classList.add("hidden");
+  }
+
+  function launch(id) {
+    if (["browser","photos","settings"].includes(id)) {
+      showPage(id);
+    } else {
+      notify("تطبيق " + id + " واجهة تجريبية");
+    }
+  }
+
+  function unlock() {
+    const input = document.getElementById("passcode");
+    if (input.value === "1234") {
+      document.getElementById("lock").classList.add("hidden");
+      document.getElementById("error").textContent = "";
+      input.value = "";
+    } else {
+      document.getElementById("error").textContent = "الرمز غير صحيح — جرّب 1234";
+      input.value = "";
+    }
+  }
+
+  document.getElementById("passcode").addEventListener("keydown", event => {
+    if (event.key === "Enter") unlock();
+  });
+
+  function lockScreen() {
+    showPage("home");
+    document.getElementById("lock").classList.remove("hidden");
+  }
+
+  function toggleControl() {
+    document.getElementById("control").classList.toggle("hidden");
+  }
+
+  function toggleTile(button) {
+    button.classList.toggle("selected");
+    button.style.background = button.classList.contains("selected")
+      ? "linear-gradient(135deg,#8068cd99,#39bfc066)"
+      : "#ffffff0d";
+  }
+
+  function search(event) {
+    event.preventDefault();
+    const value = document.getElementById("query").value.trim();
+    if (!value) return;
+    const safe = value.replace(/[&<>"']/g, char =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char])
+    );
+    document.getElementById("results").innerHTML = `
+      <div class="result">
+        <h3>نتائج البحث عن: ${safe}</h3>
+        هذا نموذج واجهة فقط؛ اربطه بمحرك بحث فعلي لعرض نتائج الإنترنت.
+      </div>
+      <div class="result"><h3>اقتراح نوفا</h3>استخدم كلمات واضحة ومحددة للحصول على نتائج أفضل.</div>
+    `;
+  }
+
+  function notify(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.remove("hidden");
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.add("hidden"), 2200);
+  }
+</script>
+</body>
+</html>
