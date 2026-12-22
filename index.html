@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nova iOS</title>
+  <style>
+    :root {
+      --bg: #090b16;
+      --panel: rgba(22, 25, 43, .82);
+      --panel-light: rgba(255, 255, 255, .09);
+      --text: #f7f7ff;
+      --muted: #a5a8bf;
+      --accent: #a78bfa;
+      --cyan: #55d6d2;
+      --border: rgba(255,255,255,.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(117, 85, 230, .35), transparent 34%),
+        radial-gradient(ellipse at 85% 78%, rgba(25, 175, 185, .2), transparent 32%),
+        linear-gradient(145deg, #090b16, #11152a 55%, #090b16);
+      overflow-x: hidden;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .status {
+      height: 42px;
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #f2f1ff;
+      font-size: 13px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .status-icons { display: flex; gap: 10px; align-items: center; }
+    .battery { border: 1px solid #fff; border-radius: 4px; width: 23px; height: 12px; padding: 2px; }
+    .battery::after { content: ""; display: block; height: 100%; width: 76%; background: #68e5a1; border-radius: 2px; }
+
+    .screen {
+      min-height: calc(100vh - 42px);
+      padding: 18px clamp(16px, 4vw, 54px) 38px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 6px 0 30px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 43px; height: 43px; border-radius: 15px;
+      display: grid; place-items: center; font-weight: 900; font-size: 22px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      color: #101222; box-shadow: 0 8px 30px #8b70fa55;
+    }
+    .brand h1 { font-size: 19px; margin: 0; letter-spacing: .3px; }
+    .brand small { display: block; color: var(--muted); margin-top: 3px; }
+
+    .top-actions { display: flex; gap: 9px; }
+    .soft-button, .icon-button {
+      border: 1px solid var(--border);
+      background: var(--panel-light);
+      border-radius: 14px;
+      padding: 10px 14px;
+      backdrop-filter: blur(18px);
+    }
+    .icon-button { width: 43px; height: 43px; padding: 0; font-size: 18px; }
+
+    .welcome {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+    .welcome h2 { margin: 0 0 6px; font-size: clamp(25px, 4vw, 39px); }
+    .welcome p { margin: 0; color: var(--muted); }
+    .date-card {
+      color: #e6e1ff; border: 1px solid var(--border);
+      background: var(--panel); padding: 12px 16px; border-radius: 16px;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 18px 55px #0003;
+      backdrop-filter: blur(22px);
+    }
+    .widget-main { grid-column: span 7; min-height: 220px; }
+    .widget-side { grid-column: span 5; }
+    .app-area { grid-column: span 12; }
+    .card-title {
+      display: flex; justify-content: space-between; align-items: center;
+      color: var(--muted); font-size: 13px; margin-bottom: 15px;
+    }
+    .big-time { font-size: clamp(44px, 7vw, 72px); font-weight: 300; letter-spacing: -3px; }
+    .greeting { color: var(--muted); margin-top: 2px; }
+    .widget-bottom { display: flex; gap: 20px; margin-top: 17px; color: #d9d9ee; font-size: 13px; }
+    .weather { display: flex; align-items: center; justify-content: space-between; }
+    .temperature { font-size: 43px; }
+    .weather-icon { font-size: 48px; }
+    .mini-stat { color: var(--muted); font-size: 12px; margin-top: 7px; }
+
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 20px 12px;
+    }
+    .app {
+      border: 0; background: none; text-align: center; padding: 4px;
+      color: var(--text);
+    }
+    .app-icon {
+      width: 62px; height: 62px; margin: 0 auto 9px;
+      display: grid; place-items: center; border-radius: 20px;
+      font-size: 28px;
+      background: linear-gradient(145deg, #ffffff22, #ffffff08);
+      border: 1px solid #ffffff1a;
+      box-shadow: inset 0 1px #ffffff22, 0 10px 25px #0002;
+      transition: transform .2s;
+    }
+    .app:hover .app-icon { transform: translateY(-4px); }
+    .app span:last-child { font-size: 12px; }
+
+    .dock {
+      margin: 22px auto 0;
+      width: fit-content; max-width: 100%;
+      display: flex; gap: 12px; padding: 12px 16px;
+      border-radius: 25px; border: 1px solid var(--border);
+      background: #ffffff12; backdrop-filter: blur(20px);
+    }
+    .dock .app-icon { margin: 0; width: 53px; height: 53px; border-radius: 17px; }
+
+    .page { max-width: 1000px; margin: 20px auto; }
+    .page-heading { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+    .page-heading h2 { margin:0; }
+    .back { border:0; background:var(--panel-light); border-radius:12px; padding:9px 13px; }
+    .search-form { display:flex; gap:10px; }
+    .search-form input, .pass-input {
+      flex:1; min-width:0; padding:14px 16px; color:var(--text);
+      border:1px solid var(--border); outline:0; border-radius:15px;
+      background:#090b16aa;
+    }
+    .primary {
+      border:0; border-radius:14px; padding:12px 18px; color:#111322;
+      font-weight:700; background:linear-gradient(135deg,var(--accent),var(--cyan));
+    }
+    .results { margin-top:18px; display:grid; gap:12px; }
+    .result { padding:16px; border:1px solid var(--border); border-radius:16px; background:var(--panel); }
+    .result h3 { margin:0 0 6px; }
+    .result p { margin:0; color:var(--muted); line-height:1.7; }
+
+    .settings-layout { display:grid; grid-template-columns: 230px 1fr; gap:15px; }
+    .settings-nav { display:grid; align-content:start; gap:7px; }
+    .settings-nav button {
+      text-align:right; border:0; border-radius:12px; padding:12px;
+      color:var(--text); background:transparent;
+    }
+    .settings-nav button.active, .settings-nav button:hover { background:var(--panel-light); }
+    .setting-row {
+      display:flex; justify-content:space-between; align-items:center; gap:15px;
+      padding:15px 0; border-bottom:1px solid var(--border);
+    }
+    .setting-row:last-child { border:0; }
+    .setting-row small { display:block; color:var(--muted); margin-top:4px; }
+    .switch { accent-color:#a78bfa; width:19px; height:19px; }
+
+    .photos-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+    .photo {
+      min-height:150px; border-radius:17px; display:grid; place-items:center;
+      font-size:44px; border:1px solid var(--border);
+      background:linear-gradient(145deg,#8068cd55,#39bfc055);
+    }
+    .photo:nth-child(2n) { background:linear-gradient(145deg,#d78b8b66,#e3b86755); }
+    .photo:nth-child(3n) { background:linear-gradient(145deg,#3a9a9c66,#7e69c866); }
+
+    .overlay {
+      position:fixed; inset:0; z-index:10; display:grid; place-items:center;
+      padding:20px; background:#090a16dd; backdrop-filter:blur(22px);
+    }
+    .lock-card { width:min(360px,100%); text-align:center; }
+    .lock-card .big-time { font-size:64px; }
+    .lock-card p { color:var(--muted); }
+    .pass-input { text-align:center; letter-spacing:10px; margin:12px 0; }
+    .lock-error { color:#ff8c9c; min-height:24px; font-size:13px; }
+    .control-panel {
+      position:fixed; z-index:8; top:52px; left:18px; width:min(370px,calc(100vw - 36px));
+      padding:18px; border:1px solid var(--border); border-radius:23px;
+      background:#171a2beF; box-shadow:0 20px 70px #0008; backdrop-filter:blur(22px);
+    }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .control-tile {
+      border:1px solid var(--border); border-radius:15px; padding:15px;
+      background:var(--panel-light); text-align:right;
+    }
+    .control-tile strong { display:block; margin-top:7px; font-size:13px; }
+    .slider { width:100%; accent-color:var(--accent); margin:14px 0; }
+    .toast {
+      position:fixed; bottom:25px; left:50%; transform:translateX(-50%);
+      background:#f5f3ff; color:#141526; border-radius:13px; padding:11px 16px;
+      box-shadow:0 10px 40px #0006; z-index:20;
+    }
+
+    @media (max-width:700px) {
+      .widget-main,.widget-side { grid-column:span 12; }
+      .welcome { align-items:start; flex-direction:column; }
+      .settings-layout { grid-template-columns:1fr; }
+      .settings-nav { grid-template-columns:repeat(2,1fr); }
+      .topbar { margin-bottom:22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="status">
+    <span id="statusDate">الأحد، 1 يناير</span>
+    <div class="status-icons">
+      <span>◉</span><span>◖</span><span>Wi‑Fi</span><span class="battery" title="البطارية"></span>
+    </div>
+  </div>
+
+  <main id="home" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">N</div>
+        <div><h1>Nova iOS</h1><small>مساحة تخصّك، بطريقتك</small></div>
+      </div>
+      <div class="top-actions">
+        <button class="soft-button" onclick="toggleControl()">☷ مركز التحكم</button>
+        <button class="icon-button" onclick="openPage('settings')">⚙</button>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div><h2>أهلًا بك في نوفا ✨</h2><p>كل شيء تحتاجه، في مكان واحد.</p></div>
+      <div class="date-card" id="dateCard"></div>
+    </section>
+
+    <section class="grid">
+      <article class="card widget-main">
+        <div class="card-title"><span>الوقت الآن</span><span>⌁ مباشر</span></div>
+        <div class="big-time" id="clock">00:00</div>
+        <div class="greeting" id="greeting">يوم جميل يبدأ من هنا</div>
+        <div class="widget-bottom"><span>📅 جدولك جاهز</span><span>🔋 الشحن: 76%</span><span>☁️ طقس صافٍ</span></div>
+      </article>
+
+      <article class="card widget-side">
+        <div class="card-title"><span>الطقس</span><span>مدينتك</span></div>
+        <div class="weather"><div><div class="temperature">٢٤°</div><div>غائم جزئيًا</div></div><div class="weather-icon">⛅</div></div>
+        <div class="mini-stat">العظمى ٢٧° &nbsp; • &nbsp; الصغرى ١٨°</div>
+      </article>
+
+      <article class="card app-area">
+        <div class="card-title"><span>تطبيقاتك</span><span>Nova • الإصدار التجريبي</span></div>
+        <div class="apps" id="apps"></div>
+        <div class="dock" id="dock"></div>
+      </article>
+    </section>
+  </main>
+
+  <section id="browser" class="page screen hidden">
+    <div class="page-heading"><button class="back" onclick="openPage('home')">رجوع</button><h2>🌐 متصفح نوفا</h2></div>
+    <article class="card">
+      <div class="card-title"><span>بحث سريع</span><span>Nova Search</span></div>
+      <form class="search-form" onsubmit="searchNova(event)">
+        <input id="query" placeholder="ابحث عن فكرة أو موضوع..." autocomplete="off">
+        <button class="primary">بحث</button>
+      </form>
+      <div id="results" class="results"></div>
+    </article>
+  </section>
+
+  <section id="settings" class="page screen hidden">
+    <div class="page-heading"><button class="back" onclick="openPage('home')">رجوع</button><h2>⚙ الإعدادات</h2></div>
+    <div class="settings-layout">
+      <nav class="card settings-nav">
+        <button class="active">✨ المظهر</button><button>📶 الشبكة</button>
+        <button>🔔 الإشعارات</button><button>🔋 البطارية</button>
+        <button>🔐 رمز الدخول</button><button>ℹ حول نوفا</button>
+      </nav>
+      <article class="card">
+        <div class="card-title"><span>تخصيص النظام</span><span>شخصي</span></div>
+        <div class="setting-row"><div>الوضع الداكن<small>مظهر مريح للعين</small></div><input class="switch" type="checkbox" checked></div>
+        <div class="setting-row"><div>تقليل الحركة<small>انتقالات أبسط بين الصفحات</small></div><input class="switch" type="checkbox"></div>
+        <div class="setting-row"><div>إظهار التاريخ في الشريط<small>عرض اليوم والتاريخ أعلى الشاشة</small></div><input class="switch" type="checkbox" checked></div>
+        <div class="setting-row"><div>خلفية نوفا<small>تدرج بنفسجي مع لمسات تركواز</small></div><button class="soft-button" onclick="toast('الخلفية الحالية: Nova Glow')">معاينة</button></div>
+        <div class="setting-row"><div>قفل الشاشة<small>رمز تجريبي للواجهة: 1234</small></div><button class="soft-button" onclick="lockScreen()">قفل الآن</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="photos" class="page screen hidden">
+    <div class="page-heading"><button class="back" onclick="openPage('home')">رجوع</button><h2>🖼 الصور</h2></div>
+    <article class="card">
+      <div class="card-title"><span>مكتبتك</span><span>ألبومات • مفضلة • حديثة</span></div>
+      <div class="photos-grid">
+        <div class="photo">🌄</div><div class="photo">🌊</div><div class="photo">🌷</div>
+        <div class="photo">🌌</div><div class="photo">🏙️</div><div class="photo">🌿</div>
+      </div>
+      <p class="mini-stat">صور توضيحية تجريبية — لم تتم إضافة صور فعلية.</p>
+    </article>
+  </section>
+
+  <section id="notes" class="page screen hidden">
+    <div class="page-heading"><button class="back" onclick="openPage('home')">رجوع</button><h2>📝 الملاحظات</h2></div>
+    <article class="card">
+      <textarea id="noteText" placeholder="اكتب ملاحظة..." style="width:100%;min-height:180px;padding:15px;border-radius:15px;background:#090b16aa;color:white;border:1px solid var(--border)"></textarea>
+      <p><button class="primary" onclick="saveNote()">حفظ على هذا الجهاز</button> <span id="noteStatus" class="mini-stat"></span></p>
+    </article>
+  </section>
+
+  <div id="control" class="control-panel hidden">
+    <div class="card-title"><span>مركز التحكم</span><button class="back" onclick="toggleControl()">إغلاق</button></div>
+    <div class="controls">
+      <button class="control-tile" onclick="toggleTile(this)">◉<strong>Wi‑Fi · متصل</strong></button>
+      <button class="control-tile" onclick="toggleTile(this)">ᛒ<strong>Bluetooth · مفعّل</strong></button>
+      <button class="control-tile" onclick="toggleTile(this)">◐<strong>التركيز · إيقاف</strong></button>
+      <button class="control-tile" onclick="toggleTile(this)">▣<strong>قفل الدوران</strong></button>
+    </div>
+    <div class="mini-stat">السطوع</div><input class="slider" type="range" min="10" max="100" value="75">
+    <div class="mini-stat">الصوت</div><input class="slider" type="range" min="0" max="100" value="55">
+    <div class="mini-stat">البطارية · ٧٦٪ — الشحن غير متصل</div>
+  </div>
+
+  <div id="lock" class="overlay">
+    <div class="lock-card">
+      <div class="logo" style="margin:0 auto 18px">N</div>
+      <div id="lockDate" class="greeting"></div>
+      <div class="big-time" id="lockClock">00:00</div>
+      <p>أدخل رمز الدخول لفتح Nova iOS</p>
+      <input id="passcode" class="pass-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+      <div><button class="primary" onclick="unlock()">فتح القفل</button></div>
+      <div id="lockError" class="lock-error"></div>
+      <small class="mini-stat">رمز العرض التجريبي: 1234</small>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const appData = [
+      ["🌐","المتصفح","browser"],["🖼","الصور","photos"],["⚙","الإعدادات","settings"],
+      ["📝","الملاحظات","notes"],["🎵","الموسيقى","music"],["📅","التقويم","calendar"],
+      ["☁️","الطقس","weather"],["🧮","الحاسبة","calc"],["🗂","الملفات","files"],
+      ["✉️","البريد","mail"],["📷","الكاميرا","camera"],["🎮","الألعاب","games"]
+    ];
+
+    function makeApp([icon,name,id]) {
+      return `<button class="app" onclick="launch('${id}')"><span class="app-icon">${icon}</span><span>${name}</span></button>`;
+    }
+    document.getElementById("apps").innerHTML = appData.map(makeApp).join("");
+    document.getElementById("dock").innerHTML = appData.slice(0,4).map(makeApp).join("");
+
+    function updateClock() {
+      const now = new Date();
+      const time = new Intl.DateTimeFormat("ar", {hour:"2-digit",minute:"2-digit"}).format(now);
+      const date = new Intl.DateTimeFormat("ar", {weekday:"long",day:"numeric",month:"long"}).format(now);
+      document.getElementById("clock").textContent = time;
+      document.getElementById("lockClock").textContent = time;
+      document.getElementById("statusDate").textContent = date;
+      document.getElementById("dateCard").textContent = "📅 " + date;
+      document.getElementById("lockDate").textContent = date;
+      const hour = now.getHours();
+      document.getElementById("greeting").textContent =
+        hour < 12 ? "صباحك هدوء وإنجاز ☀️" : hour < 18 ? "أتمنى لك يومًا جميلًا ✨" : "مساء نوفا الهادئ 🌙";
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    function launch(id) {
+      if (["browser","photos","settings","notes"].includes(id)) openPage(id);
+      else toast("تطبيق " + id + " تجريبي — قريبًا");
+    }
+    function openPage(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.getElementById("control").classList.add("hidden");
+    }
+    function unlock() {
+      const input = document.getElementById("passcode");
+      if (input.value === "1234") {
+        document.getElementById("lock").classList.add("hidden");
+        input.value = "";
+        document.getElementById("lockError").textContent = "";
+      } else {
+        document.getElementById("lockError").textContent = "الرمز غير صحيح، جرّب 1234";
+        input.value = "";
+      }
+    }
+    function lockScreen() {
+      openPage("home");
+      document.getElementById("lock").classList.remove("hidden");
+    }
+    function toggleControl() {
+      document.getElementById("control").classList.toggle("hidden");
+    }
+    function toggleTile(button) {
+      button.style.background = button.style.background ? "" : "linear-gradient(135deg,#8068cd99,#39bfc066)";
+      toast("تم تحديث الخيار التجريبي");
+    }
+    function searchNova(event) {
+      event.preventDefault();
+      const q = document.getElementById("query").value.trim();
+      if (!q) return;
+      document.getElementById("results").innerHTML = `
+        <div class="result"><h3>نتائج البحث عن: ${escapeHTML(q)}</h3>
+        <p>هذا نموذج بحث محلي توضيحي. اربط النموذج بخدمة بحث حقيقية إذا أردت عرض نتائج من الإنترنت.</p></div>
+        <div class="result"><h3>اقتراح من نوفا</h3><p>جرّب كتابة كلمات مفتاحية قصيرة وواضحة للحصول على نتائج أفضل.</p></div>`;
+    }
+    function escapeHTML(text) {
+      return text.replace(/[&<>"']/g, char => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[char]));
+    }
+    function toast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.remove("hidden");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+    function saveNote() {
+      localStorage.setItem("nova-note", document.getElementById("noteText").value);
+      document.getElementById("noteStatus").textContent = "تم الحفظ على هذا الجهاز";
+    }
+    document.getElementById("noteText").value = localStorage.getItem("nova-note") || "";
+    document.getElementById("passcode").addEventListener("keydown", e => {
+      if (e.key === "Enter") unlock();
+    });
+  </script>
+</body>
+</html>
